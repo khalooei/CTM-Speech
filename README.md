@@ -4,9 +4,9 @@
 
 ### Measuring Functional Fragility of Neural Speech Tokenizers
 
-**Mohammad Khalooei**<sup>1</sup> · **Mohammad Sabokrou**<sup>2,3</sup>
+**Mohammad Khalooei**<sup>1,2</sup> · **Mohammad Sabokrou**<sup>3,4</sup>
 
-<sup>1</sup>Sharif University of Technology · <sup>2</sup>New Uzbekistan University · <sup>3</sup>Okinawa Institute of Science and Technology
+<sup>1</sup>Sharif University of Technology · <sup>2</sup>Amirkabir University of Technology · <sup>3</sup>New Uzbekistan University · <sup>4</sup>Okinawa Institute of Science and Technology
 
 *Under review* · Contact: [mohammad.khalooei@sharif.edu](mailto:mohammad.khalooei@sharif.edu)
 
@@ -18,12 +18,12 @@
 
 <p align="center"><a href="https://khalooei.github.io/CTM-Speech/"><img src="docs/assets/img/demo.png" width="92%" alt="Interactive demo: corrupted tokens are restored in oracle order (left) or random order (right) and the held-out recognizer transcribes each hybrid"></a></p>
 
-> **Many tokens flip. Few matter.** Small perturbations change 47–99% of the discrete tokens of
+> Small perturbations change 47–99% of the discrete tokens of
 > neural speech tokenizers (mean per tokenizer and condition). On utterances whose transcript is damaged,
 > restoring the oracle-ranked **5%** of changed cells recovers a median **64–70%** of the ASR loss gap
 > (a random 5% recovers 1–18%), and the first RVQ stage alone recovers half or more.
 
-**▶ [Listen to the interactive demo](https://khalooei.github.io/CTM-Speech/)**: drag a budget slider and hear speech heal as critical tokens are restored, side by side with random restoration.
+**▶ [Listen to the interactive demo](https://khalooei.github.io/CTM-Speech/)**: set a restoration budget with a slider and compare oracle-order with random-order restoration of the changed tokens.
 
 ---
 

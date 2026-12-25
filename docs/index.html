@@ -6,14 +6,14 @@
 <title>Not All Token Flips Matter · Functional Fragility of Neural Speech Tokenizers</title>
 <meta name="description" content="F-CTM: an oracle counterfactual protocol that measures which changed tokens of a neural speech tokenizer actually carry downstream ASR damage. Interactive audio demo, results explorer, code and per-utterance data.">
 <meta property="og:title" content="Not All Token Flips Matter">
-<meta property="og:description" content="Many tokens flip. Few matter. Listen to speech heal as the top-ranked 5% of changed tokens are restored.">
+<meta property="og:description" content="Audio examples, results and code for measuring which changed tokens carry downstream ASR damage.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/img/demo.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231a1a19'/%3E%3Crect x='3' y='3' width='4' height='4' rx='1' fill='%23d95926'/%3E%3Crect x='9' y='3' width='4' height='4' rx='1' fill='%23d95926'/%3E%3Crect x='3' y='9' width='4' height='4' rx='1' fill='%23d95926'/%3E%3Crect x='9' y='9' width='4' height='4' rx='1' fill='%233987e5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
@@ -30,13 +30,12 @@
 
 <main id="top">
 <div class="hero">
-  <canvas id="hero-canvas" aria-hidden="true"></canvas>
   <div class="wrap">
     <span class="venue">Under review</span>
-    <h1>Not all token flips <em>matter</em></h1>
-    <p class="sub">Measuring functional fragility of neural speech tokenizers: small perturbations flip many, often most, discrete tokens, but when speech recognition breaks, a small, structured subset of them carries most of the damage.</p>
-    <div class="authors">Mohammad Khalooei<sup>1</sup> &nbsp;·&nbsp; Mohammad Sabokrou<sup>2,3</sup></div>
-    <div class="affil"><sup>1</sup>Sharif University of Technology &nbsp; <sup>2</sup>New Uzbekistan University &nbsp; <sup>3</sup>Okinawa Institute of Science and Technology</div>
+    <h1>Not All Token Flips Matter: Measuring Functional Fragility of Neural Speech Tokenizers</h1>
+    <p class="sub">Small perturbations flip many, often most, discrete tokens, but when speech recognition breaks, a small, structured subset of them carries most of the damage.</p>
+    <div class="authors">Mohammad Khalooei<sup>1,2</sup> &nbsp;·&nbsp; Mohammad Sabokrou<sup>3,4</sup></div>
+    <div class="affil"><sup>1</sup>Sharif University of Technology &nbsp; <sup>2</sup>Amirkabir University of Technology &nbsp; <sup>3</sup>New Uzbekistan University &nbsp; <sup>4</sup>Okinawa Institute of Science and Technology</div>
     <div class="affil"><a href="mailto:mohammad.khalooei@sharif.edu">mohammad.khalooei@sharif.edu</a></div>
     <div class="btns">
       <a class="btn primary" href="https://github.com/khalooei/CTM-Speech"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5"/></svg>Code</a>
@@ -49,14 +48,13 @@
 <!-- ============ TL;DR ============ -->
 <section id="tldr">
   <div class="wrap">
-    <div class="kicker reveal">TL;DR</div>
-    <h2 class="reveal">Instability is not fragility.</h2>
-    <p class="lead reveal">Token change rate counts how many discrete tokens a perturbation flips. We ask a different question: <b>which</b> flipped tokens actually carry the downstream damage? On DAC, Mimi and SpeechTokenizer, when the transcript is damaged, the answer is a small, structured minority.</p>
+    <h2>Summary</h2>
+    <p class="lead">Token change rate counts how many discrete tokens a perturbation flips. We ask a different question: <b>which</b> flipped tokens actually carry the downstream damage? On DAC, Mimi and SpeechTokenizer, when the transcript is damaged, the answer is a small, structured minority.</p>
     <div class="stats">
-      <div class="stat reveal"><div class="num" data-count="0.47" data-to="0.99" data-dec="2">0.47–0.99</div><p>mean token change rate per codec and condition, including conditions that leave the transcript intact in &gt;90% of utterances.</p></div>
-      <div class="stat reveal"><div class="num"><span data-count="64">64</span>–<span data-count="70">70</span><small>%</small></div><p>of the ASR loss gap recovered by restoring the oracle-ranked <b>5%</b> of changed cells (median per codec, on damaged utterances). A random 5% recovers 1–18%.</p></div>
-      <div class="stat reveal"><div class="num">≥ ½</div><p>of the gap comes back (median) when only the <b>first RVQ stage</b> is restored, although it holds only 7–8% of the flips.</p></div>
-      <div class="stat reveal"><div class="num" data-count="5760" data-sep="1">5,760</div><p>utterance × codec × condition rows, all released; every reported table regenerates from them bit-identically.</p></div>
+      <div class="stat"><div class="num">0.47–0.99</div><p>mean token change rate per codec and condition, including conditions that leave the transcript intact in &gt;90% of utterances.</p></div>
+      <div class="stat"><div class="num"><span>64</span>–<span>70</span><small>%</small></div><p>of the ASR loss gap recovered by restoring the oracle-ranked <b>5%</b> of changed cells (median per codec, on damaged utterances). A random 5% recovers 1–18%.</p></div>
+      <div class="stat"><div class="num">≥ ½</div><p>of the gap comes back (median) when only the <b>first RVQ stage</b> is restored, although it holds only 7–8% of the flips.</p></div>
+      <div class="stat"><div class="num">5,760</div><p>utterance × codec × condition rows, all released; every reported table regenerates from them bit-identically.</p></div>
     </div>
   </div>
 </section>
@@ -64,14 +62,13 @@
 <!-- ============ IDEA ============ -->
 <section id="idea">
   <div class="wrap">
-    <div class="kicker reveal">Method</div>
-    <h2 class="reveal">Functional critical token mass (F-CTM)</h2>
-    <p class="lead reveal">Restore a subset of the changed cells to their clean values, decode, and ask how much of the downstream loss gap comes back. Restoring every changed cell recreates the clean sequence, so full restoration recovers everything. Given a ranking of the changed set, F-CTM<sub>α</sub> is the smallest tested fraction from its top that recovers a share α, and AURC is the area under the recovery curve.</p>
-    <div class="eq reveal">Rec(S) =
+    <h2>Method: functional critical token mass (F-CTM)</h2>
+    <p class="lead">Restore a subset of the changed cells to their clean values, decode, and ask how much of the downstream loss gap comes back. Restoring every changed cell recreates the clean sequence, so full restoration recovers everything. Given a ranking of the changed set, F-CTM<sub>α</sub> is the smallest tested fraction from its top that recovers a share α, and AURC is the area under the recovery curve.</p>
+    <div class="eq">Rec(S) =
       <span class="frac"><span>𝓛<sub>corr</sub> − 𝓛(g(Z′(S)))</span><span>𝓛<sub>corr</sub> − 𝓛<sub>clean</sub></span></span>,
       &nbsp; Rec(∅) = 0, &nbsp; Rec(𝒟) = 1
     </div>
-    <div class="protocol reveal" role="img" aria-label="Protocol diagram: clean and corrupted audio are tokenized, the changed set is ranked with one recognizer and the restored prefixes are scored with held-out recognizers.">
+    <div class="protocol" role="img" aria-label="Protocol diagram: clean and corrupted audio are tokenized, the changed set is ranked with one recognizer and the restored prefixes are scored with held-out recognizers.">
       <svg viewBox="0 0 1000 250" id="proto-svg">
         <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--text-muted)"/></marker></defs>
         <g class="pnode"><rect x="10" y="30" width="130" height="54" rx="10"/><text x="75" y="56" text-anchor="middle">clean x</text><text class="t2" x="75" y="73" text-anchor="middle">waveform</text></g>
@@ -100,9 +97,8 @@
 <!-- ============ DEMO ============ -->
 <section id="demo">
   <div class="wrap">
-    <div class="kicker reveal">Interactive demo</div>
-    <h2 class="reveal">Hear the critical tokens.</h2>
-    <p class="lead reveal">Each case below is re-run through the exact paper pipeline. Drag the budget: corrupted codes (orange) are restored to their clean values in oracle order (left) or in random order (right), and every hybrid is decoded, transcribed and scored by the held-out HuBERT-large recognizer.</p>
+    <h2>Audio examples</h2>
+    <p class="lead">Each case below was recomputed with the pipeline of the paper. Use the slider to set the restoration budget: corrupted codes (orange) are restored to their clean values in oracle order (left) or in random order (right), and every hybrid is decoded, transcribed and scored by the held-out HuBERT-large recognizer.</p>
     <div class="demo" id="demo-root">
       <div class="picker">
         <div class="seg" id="codec-seg" role="group" aria-label="Tokenizer"></div>
@@ -110,26 +106,25 @@
       </div>
       <div class="panel" id="case-panel"><div class="loading">Loading audio cases…</div></div>
     </div>
-    <div class="note" id="selection-note">Cases are not hand-picked: for each tokenizer × corruption we show the gated row (3–7 s) whose oracle AURC is closest to the median of that cell, i.e. a <i>typical</i> case, chosen before listening. Some are clear wins; some are not. Recovery is deliberately not clipped and need not be monotone: when the loss gap is small, an intermediate hybrid can score worse than the corrupted codes (negative) or better than the clean ones (&gt; 1); the bar is clipped to [0, 1] only for display.</div>
+    <div class="note" id="selection-note">Cases are not hand-picked: for each tokenizer × corruption we show the gated row (3–7 s) whose oracle AURC is closest to the median of that cell, i.e. a <i>typical</i> case, chosen before listening. The benefit of the oracle order varies between cases. Recovery is deliberately not clipped and need not be monotone: when the loss gap is small, an intermediate hybrid can score worse than the corrupted codes (negative) or better than the clean ones (&gt; 1); the bar is clipped to [0, 1] only for display.</div>
   </div>
 </section>
 
 <!-- ============ RESULTS ============ -->
 <section id="results">
   <div class="wrap">
-    <div class="kicker reveal">Results explorer</div>
-    <h2 class="reveal">Concentrated, redundant, and hierarchical.</h2>
-    <p class="lead reveal">Median held-out recovery on the main grid (120 LibriSpeech utterances × 16 corruptions × 3 tokenizers). Only eligible rows enter: the transcript got worse and the loss gap is positive (1,875 of 5,760), and the gap is at least ten times the scorer's numerical noise (466 DAC, 687 Mimi, 651 SpeechTokenizer). Hover for values; toggle rankings in the legend.</p>
+    <h2>Results</h2>
+    <p class="lead">Median held-out recovery on the main grid (120 LibriSpeech utterances × 16 corruptions × 3 tokenizers). Only eligible rows enter: the transcript got worse and the loss gap is positive (1,875 of 5,760), and the gap is at least ten times the scorer's numerical noise (466 DAC, 687 Mimi, 651 SpeechTokenizer). Hover for values; toggle rankings in the legend.</p>
     <div class="seg" id="res-codec-seg" role="group" aria-label="Tokenizer for results" style="margin-top:22px"></div>
     <div class="charts">
-      <div class="chart-card reveal">
+      <div class="chart-card">
         <h3>Recovery curve</h3>
         <p class="cap" id="curve-cap">Fraction of the changed set restored vs. recovered share of the loss gap.</p>
         <div class="legend" id="curve-legend"></div>
         <div class="chart" id="curve-chart"></div>
         <details class="table-view"><summary>Show as table</summary><div id="curve-table"></div></details>
       </div>
-      <div class="chart-card reveal">
+      <div class="chart-card">
         <h3>Restoring one RVQ stage</h3>
         <p class="cap">Share of flipped cells per stage vs. median recovery when only that stage is restored.</p>
         <div class="legend" id="stage-legend"></div>
@@ -137,7 +132,7 @@
         <details class="table-view"><summary>Show as table</summary><div id="stage-table"></div></details>
       </div>
     </div>
-    <div class="chart-card reveal" style="margin-top:18px">
+    <div class="chart-card" style="margin-top:18px">
       <h3>Instability vs. damage</h3>
       <p class="cap">Mean token change rate against the fraction of utterances whose held-out transcript gets worse, one mark per (tokenizer, condition). Within a tokenizer the two rise together, but similar change rates hide very different damage.</p>
       <div class="legend" id="scatter-legend"></div>
@@ -150,15 +145,14 @@
 <!-- ============ FINDINGS ============ -->
 <section id="findings">
   <div class="wrap">
-    <div class="kicker reveal">Findings</div>
-    <h2 class="reveal">What the protocol reveals</h2>
+    <h2>Findings</h2>
     <div class="findings">
-      <div class="finding reveal"><div class="n">01 · INSTABILITY ≠ FRAGILITY</div><h3>Counting flips does not explain harm.</h3><p>Every corruption type flips most cells on average, yet the damage rate ranges from 6% (brown noise) to 66% (CTC-PGD). TCR does rise with damage within a codec (Spearman 0.74–0.89 over the 16 conditions), but a count cannot say which flips are responsible, and with corruption type and codec fixed neither TCR (p = 0.88) nor ΔWER (p = 0.72) significantly predicts how concentrated the damage is.</p></div>
-      <div class="finding reveal"><div class="n">02 · CONCENTRATION</div><h3>A few cells carry the failure.</h3><p>The oracle needs a median 9–10% of the changed set to recover 90% of the gap; random restoration needs 30% (DAC) to 70% (Mimi). The mean AURC advantage over random is 0.147 [0.127, 0.166] on DAC, 0.325 [0.303, 0.346] on Mimi and 0.157 [0.141, 0.172] on SpeechTokenizer (utterance-level 95% CIs, p &lt; 0.001 each). DAC and SpeechTokenizer are strongly redundant (a random half recovers a median 94% and 90%); Mimi's 12.5 Hz cells are close to additive.</p></div>
-      <div class="finding reveal"><div class="n">03 · STRUCTURE</div><h3>The RVQ hierarchy, frames and cells.</h3><p>Coarse stages carry the function: stage 0 alone recovers 0.52 / 0.54 / 0.97 of the gap (DAC / Mimi / SpeechTokenizer). Later stages restored alone are often harmful. Frame-level ranking captures nearly the full AURC (refining cells adds only 0.003–0.004), but refinement helps at small budgets: on Mimi, median recovery at 5% rises from 0.49 to 0.64.</p></div>
-      <div class="finding reveal"><div class="n">04 · ORACLE-FREE PROXIES</div><h3>Stage order and displacement come close.</h3><p>RVQ-early ordering is within 0.03 AURC of the oracle on DAC and SpeechTokenizer; projected codeword displacement is the best proxy on Mimi. VQ margin is at or below random: cells near a decision boundary flip easily but need not matter.</p></div>
-      <div class="finding reveal"><div class="n">05 · ADVERSARIAL VS NATURAL</div><h3>PGD is only modestly more concentrated.</h3><p>After same-utterance severity matching, CTC-PGD damage has higher AURC than Gaussian noise on DAC (+0.17) and Mimi (+0.08) but not on SpeechTokenizer, and F-CTM<sub>90</sub> does not differ: a shift of the whole curve, not a smaller critical set.</p></div>
-      <div class="finding reveal"><div class="n">06 · SELECTION BIAS, MEASURED</div><h3>Why held-out scoring matters.</h3><p>On the rows both scorers resolve, scoring with the ranker itself inflates median recovery at 5% from 0.65–0.70 to 0.77–0.81, and the inflation grows with the predicted noise-to-gap term σ√(2 ln|F|)/gap. Pure noise can look like a 1-cell critical set in-sample. Held-out scoring is unbiased only if its errors are independent of the selection, so it reduces this bias rather than provably removing it.</p></div>
+      <div class="finding"><h3>Token change rate and damage</h3><p>Every corruption type flips most cells on average, yet the damage rate ranges from 6% (brown noise) to 66% (CTC-PGD). TCR does rise with damage within a codec (Spearman 0.74–0.89 over the 16 conditions), but a count cannot say which flips are responsible, and with corruption type and codec fixed neither TCR (p = 0.88) nor ΔWER (p = 0.72) significantly predicts how concentrated the damage is.</p></div>
+      <div class="finding"><h3>Concentration</h3><p>The oracle needs a median 9–10% of the changed set to recover 90% of the gap; random restoration needs 30% (DAC) to 70% (Mimi). The mean AURC advantage over random is 0.147 [0.127, 0.166] on DAC, 0.325 [0.303, 0.346] on Mimi and 0.157 [0.141, 0.172] on SpeechTokenizer (utterance-level 95% CIs, p &lt; 0.001 each). DAC and SpeechTokenizer are strongly redundant (a random half recovers a median 94% and 90%); Mimi's 12.5 Hz cells are close to additive.</p></div>
+      <div class="finding"><h3>RVQ stages, frames and cells</h3><p>Coarse stages carry the function: stage 0 alone recovers 0.52 / 0.54 / 0.97 of the gap (DAC / Mimi / SpeechTokenizer). Later stages restored alone are often harmful. Frame-level ranking captures nearly the full AURC (refining cells adds only 0.003–0.004), but refinement helps at small budgets: on Mimi, median recovery at 5% rises from 0.49 to 0.64.</p></div>
+      <div class="finding"><h3>Oracle-free rankings</h3><p>RVQ-early ordering is within 0.03 AURC of the oracle on DAC and SpeechTokenizer; projected codeword displacement is the best proxy on Mimi. VQ margin is at or below random: cells near a decision boundary flip easily but need not matter.</p></div>
+      <div class="finding"><h3>Adversarial versus natural corruption</h3><p>After same-utterance severity matching, CTC-PGD damage has higher AURC than Gaussian noise on DAC (+0.17) and Mimi (+0.08) but not on SpeechTokenizer, and F-CTM<sub>90</sub> does not differ: a shift of the whole curve, not a smaller critical set.</p></div>
+      <div class="finding"><h3>Selection bias</h3><p>On the rows both scorers resolve, scoring with the ranker itself inflates median recovery at 5% from 0.65–0.70 to 0.77–0.81, and the inflation grows with the predicted noise-to-gap term σ√(2 ln|F|)/gap. Pure noise can look like a 1-cell critical set in-sample. Held-out scoring is unbiased only if its errors are independent of the selection, so it reduces this bias rather than provably removing it.</p></div>
     </div>
     <div class="note"><b>Scope.</b> All recovery results are conditional on measurable transcript damage. The downstream function is CTC ASR on reconstructed audio, and the ranker and both scorers share the CTC objective and LibriSpeech; the oracle uses clean tokens and is a measurement, not a defense; F-CTM is a prefix estimate (an upper bound on the minimal critical set), not a combinatorial minimum. Generalization checks cover LibriSpeech test-other, FLEURS, MUSAN/DEMAND noise, EnCodec, the Qwen3-TTS tokenizer, WavTokenizer and StableToken; their per-utterance results are released too.</div>
   </div>
@@ -167,10 +161,9 @@
 <!-- ============ CODE ============ -->
 <section id="code">
   <div class="wrap">
-    <div class="kicker reveal">Reproduce</div>
-    <h2 class="reveal">From released data to every number, in minutes.</h2>
-    <p class="lead reveal">The per-utterance results of all runs are in the repository. All reported tables, figures and theory checks regenerate from them on a CPU in minutes; the full grid re-runs on one GPU in about nine hours.</p>
-    <div class="code reveal"><span class="c"># environment (uv or pip; pick the CUDA wheel index for your driver)</span>
+    <h2>Code and data</h2>
+    <p class="lead">The per-utterance results of all runs are in the repository. All reported tables, figures and theory checks regenerate from them on a CPU in minutes; the full grid re-runs on one GPU in about nine hours.</p>
+    <div class="code"><span class="c"># environment (uv or pip; pick the CUDA wheel index for your driver)</span>
 git clone https://github.com/khalooei/CTM-Speech && cd CTM-Speech
 bash scripts/setup_env.sh && source .venv/bin/activate
 
@@ -187,9 +180,8 @@ python scripts/compare_runs.py runs/main_hier/utterance_results.jsonl results/ma
 <!-- ============ CITE ============ -->
 <section id="cite">
   <div class="wrap">
-    <div class="kicker reveal">Citation</div>
-    <h2 class="reveal">BibTeX</h2>
-<pre class="bib reveal" id="bibtex">@misc{khalooei2026fctm,
+    <h2>Citation</h2>
+<pre class="bib" id="bibtex">@misc{khalooei2026fctm,
   title  = {Not All Token Flips Matter: Measuring Functional Fragility
             of Neural Speech Tokenizers},
   author = {Khalooei, Mohammad and Sabokrou, Mohammad},

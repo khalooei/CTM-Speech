@@ -1,4 +1,4 @@
-/* F-CTM project page: hero animation, interactive restoration demo, results explorer. No dependencies. */
+/* F-CTM project page: interactive restoration demo, results explorer. No dependencies. */
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
@@ -25,59 +25,7 @@
     redraws.forEach((f) => f());
   });
 
-  /* ---------------- hero: a token matrix where most cells flip but few matter ---------------- */
-  (function hero() {
-    const cv = $("#hero-canvas"), ctx = cv.getContext("2d");
-    let W, H, cols, rows, cell = 18, state = [], t0 = performance.now();
-    function init() {
-      const dpr = devicePixelRatio || 1;
-      W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
-      state = Array.from({ length: cols * rows }, () => ({ flip: Math.random(), crit: Math.random() < 0.035, ph: Math.random() * 6.28 }));
-    }
-    function frame(now) {
-      const t = (now - t0) / 1000;
-      const grid = css("--grid"), orange = css("--series-2"), blue = css("--series-1");
-      ctx.clearRect(0, 0, W, H);
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const s = state[r * cols + c];
-        const wave = 0.5 + 0.5 * Math.sin(t * 0.9 + s.ph + c * 0.07);
-        let col = grid, a = 0.9;
-        if (s.crit) { col = blue; a = 0.35 + 0.65 * wave; }
-        else if (s.flip < 0.62 * wave + 0.15) { col = orange; a = 0.18; }
-        ctx.globalAlpha = a; ctx.fillStyle = col;
-        ctx.fillRect(c * cell + 2, r * cell + 2, cell - 4, cell - 4);
-      }
-      ctx.globalAlpha = 1;
-      if (!reduceMotion) requestAnimationFrame(frame);
-    }
-    init(); addEventListener("resize", init); requestAnimationFrame(frame);
-    redraws.push(() => reduceMotion && requestAnimationFrame(frame));
-  })();
-
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => redraws.forEach((f) => f()), 150); });
-
-  /* ---------------- reveal + counters ---------------- */
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add("in");
-    e.target.querySelectorAll("[data-count]").forEach(countUp);
-    io.unobserve(e.target);
-  }), { threshold: 0.15 });
-  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-  function countUp(el) {
-    if (reduceMotion || el.dataset.done) return;
-    el.dataset.done = 1;
-    const a = +el.dataset.count, b = el.dataset.to ? +el.dataset.to : null, d = +(el.dataset.dec || 0), sep = el.dataset.sep;
-    const show = (v) => (sep ? Math.round(v).toLocaleString("en-US") : v.toFixed(d));
-    const start = performance.now(), dur = 1300;
-    (function step(now) {
-      const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = b == null ? show(a * e) : `${show(a * e)}–${show(b * e)}`;
-      if (p < 1) requestAnimationFrame(step);
-    })(start);
-  }
 
   $("#copy-bib").addEventListener("click", (ev) => {
     const txt = $("#bibtex").firstChild.textContent;
@@ -210,7 +158,7 @@
       if (!c) { panel.innerHTML = `<div class="loading">No case for this combination.</div>`; return; }
       panel.innerHTML = `
         <div class="case-head">
-          <div><div class="kicker" style="margin-bottom:6px">Reference transcript</div><div class="ref">“${c.text.toLowerCase()}”</div></div>
+          <div><div class="muted" style="font-size:.86rem;margin-bottom:4px">Reference transcript</div><div class="ref">“${c.text.toLowerCase()}”</div></div>
           <div class="chips"><span class="chip">${CODEC_NAMES[c.codec]} · Q=${c.Q} × T=${c.T}</span><span class="chip">${c.family}</span><span class="chip">TCR ${fmt(c.tcr)}</span><span class="chip">|𝒟| = ${c.n_changed.toLocaleString("en-US")}</span><span class="chip">utt ${c.utterance_id}</span></div>
         </div>
         <div class="inputs"><label>Clean input <audio controls preload="none" src="assets/${c.files.input_clean}"></audio></label><label>Corrupted input <audio controls preload="none" src="assets/${c.files.input_corrupt}"></audio></label></div>
