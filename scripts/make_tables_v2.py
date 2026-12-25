@@ -92,7 +92,7 @@ def table_main(df: pd.DataFrame, scorer: str, out: Path):
     out.write_text("\n".join(lines))
 
 
-FAMILY = {"gaussian": "Gaussian", "pink": "Coloured", "brown": "Coloured", "bit_crush": "Codec/quant.", "opus": "Codec/quant.", "esc50": "Real noise", "esc10": "Real noise", "pgd_ctc": "CTC-PGD"}
+FAMILY = {"gaussian": "Gaussian", "pink": "Colored", "brown": "Colored", "bit_crush": "Codec/quant.", "opus": "Codec/quant.", "esc50": "Real noise", "esc10": "Real noise", "pgd_ctc": "CTC-PGD"}
 
 
 def table_main_compact(df: pd.DataFrame, scorer: str, out: Path):
@@ -104,7 +104,7 @@ def table_main_compact(df: pd.DataFrame, scorer: str, out: Path):
     d = df.copy(); d["family"] = d["condition_kind"].map(FAMILY)
     for codec in ("dac", "mimi", "speechtokenizer"):
         first = True
-        for fam in ("Gaussian", "Coloured", "Codec/quant.", "Real noise", "CTC-PGD"):
+        for fam in ("Gaussian", "Colored", "Codec/quant.", "Real noise", "CTC-PGD"):
             g = d[(d["codec"] == codec) & (d["family"] == fam)]
             if g.empty:
                 continue

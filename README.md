@@ -18,10 +18,10 @@
 
 <p align="center"><a href="https://khalooei.github.io/CTM-Speech/"><img src="docs/assets/img/demo.png" width="92%" alt="Interactive demo: corrupted tokens are restored in oracle order (left) or random order (right) and the held-out recognizer transcribes each hybrid"></a></p>
 
-> **Most tokens flip. Few matter.** Small perturbations change 47–99% of the discrete tokens of
-> neural speech tokenizers, yet on utterances whose transcript is damaged, restoring the oracle-ranked
-> **5%** of changed cells recovers a median **64–70%** of the ASR loss gap, and the first RVQ stage alone
-> recovers half or more.
+> **Many tokens flip. Few matter.** Small perturbations change 47–99% of the discrete tokens of
+> neural speech tokenizers (mean per tokenizer and condition). On utterances whose transcript is damaged,
+> restoring the oracle-ranked **5%** of changed cells recovers a median **64–70%** of the ASR loss gap
+> (a random 5% recovers 1–18%), and the first RVQ stage alone recovers half or more.
 
 **▶ [Listen to the interactive demo](https://khalooei.github.io/CTM-Speech/)**: drag a budget slider and hear speech heal as critical tokens are restored, side by side with random restoration.
 
@@ -36,19 +36,24 @@ the recovered share of a downstream loss gap,
 
 $$\mathrm{Rec}(S)=\frac{\mathcal L_{\text{corr}}-\mathcal L\big(g(Z'(S))\big)}{\mathcal L_{\text{corr}}-\mathcal L_{\text{clean}}},\qquad \mathrm{Rec}(\emptyset)=0,\quad \mathrm{Rec}(\mathcal D)=1 .$$
 
-F-CTM<sub>α</sub> is the smallest prefix fraction of a ranking of 𝒟 whose restoration recovers a share α. Two
-design choices make it measurable:
+Restoring every changed cell recreates the clean sequence, hence Rec(𝒟) = 1. Given a ranking of 𝒟,
+F-CTM<sub>α</sub> is the smallest tested fraction from its top whose restoration recovers a share α, and AURC is
+the area under the recovery curve. Two design choices make it measurable:
 
 1. **The changed set is never subsampled.** Every ranking is a permutation of all of 𝒟 (frames first, then
    cells inside the 16 most influential frames), so full restoration recovers the gap by construction.
 2. **Ranking and scoring are decoupled.** Cells are ranked with wav2vec2-base (also the PGD surrogate) and
-   curves are scored by two held-out recognizers (HuBERT-large, wav2vec2-large-lv60). This removes the
+   curves are scored by two held-out recognizers (HuBERT-large, wav2vec2-large-lv60). This reduces the
    winner's-curse inflation of in-sample attribution, whose dependence on noise and gap we derive and test.
+   All three recognizers share the CTC objective and LibriSpeech, so independence, and hence full removal of
+   the bias, is not guaranteed.
 
 ## Key results
 
 Mean held-out AURC (area under the recovery curve) on identical gated rows of the main grid
-(LibriSpeech test-clean, 120 utterances × 16 corruptions; Table 2 of the paper):
+(LibriSpeech test-clean, 120 utterances × 16 corruptions; Table 2 of the paper). A row is *gated* when the held-out
+transcript got worse and the loss gap is positive (1,875 of 5,760 rows), and is used when the gap exceeds ten times
+the scorer's numerical noise (466 DAC, 687 Mimi, 651 SpeechTokenizer rows); all recovery results are conditional on this:
 
 | Ranking | needs a decode? | DAC | Mimi | SpeechTokenizer |
 |---|:-:|:-:|:-:|:-:|
@@ -59,8 +64,9 @@ Mean held-out AURC (area under the recovery curve) on identical gated rows of th
 | Codeword displacement | no | 0.76 | **0.72** | **0.89** |
 | Oracle, frame → cell (F-CTM) | yes | 0.85 | 0.80 | 0.86 |
 
-* **Instability ≠ fragility.** Damage rate ranges from 6% (brown noise) to 66% (CTC-PGD) while TCR saturates; neither TCR nor ΔWER predicts concentration once corruption family and codec are fixed.
-* **Structure.** Coarse RVQ stages carry the function; later stages restored alone are often harmful; cell-level refinement adds only ≈ +0.004 AURC over frame-level restoration.
+* **Oracle vs. random.** Mean AURC advantage with utterance-level 95% CIs: +0.147 [0.127, 0.166] (DAC), +0.325 [0.303, 0.346] (Mimi), +0.157 [0.141, 0.172] (SpeechTokenizer); utterance-level sign-flip *p* < 0.001 each.
+* **Instability ≠ fragility.** Damage rate ranges from 6% (brown noise) to 66% (CTC-PGD). TCR rises with damage within a codec (Spearman 0.74–0.89 over conditions) but cannot say which flips matter; neither TCR nor ΔWER significantly predicts concentration once corruption type and codec are fixed.
+* **Structure.** Coarse RVQ stages carry the function; later stages restored alone are often harmful; cell-level refinement adds only 0.003–0.004 mean AURC over frame-level restoration, but helps at small budgets (Mimi, 5% budget: median recovery 0.49 → 0.64).
 * **Adversarial vs. natural.** After same-utterance severity matching, CTC-PGD damage is modestly more concentrated than Gaussian noise on DAC and Mimi, not on SpeechTokenizer, with no difference in F-CTM<sub>90</sub>.
 * **Generalization**: LibriSpeech test-other, FLEURS, MUSAN/DEMAND noise, EnCodec, Qwen3-TTS tokenizer, WavTokenizer and StableToken.
 
